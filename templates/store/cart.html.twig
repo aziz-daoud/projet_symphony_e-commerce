@@ -1,0 +1,85 @@
+{% extends 'base.html.twig' %}
+{% block title %}Your bag — ichriTN{% endblock %}
+{% block content %}
+<section class="page-intro page-intro-small">
+    <div class="eyebrow">A GOOD CHOICE</div>
+    <h1>Your bag<span>.</span></h1>
+</section>
+
+<section class="cart-layout">
+    <div class="cart-lines">
+        {% for item in items %}
+        <article class="cart-line">
+            <a href="{{ path('store_product', {slug: item.product.slug}) }}">
+                <img src="{{ item.product.imageUrl }}" alt="{{ item.product.name }}">
+            </a>
+            <div class="cart-line-info">
+                <span class="product-category">{{ item.product.category.name }}</span>
+                <a href="{{ path('store_product', {slug: item.product.slug}) }}" class="product-name">{{ item.product.name }}</a>
+                <span class="cart-stock">{{ item.product.stock }} available</span>
+                <form method="post" action="{{ path('store_cart_update', {id: item.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('update' ~ item.id) }}">
+                    <label>Qty <input name="quantity" type="number" min="1" max="{{ item.product.stock }}" value="{{ item.quantity }}"></label>
+                    <button class="text-link">Update</button>
+                </form>
+                <form method="post" action="{{ path('store_cart_remove', {id: item.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('remove' ~ item.id) }}">
+                    <button class="remove-link">Remove</button>
+                </form>
+            </div>
+            <strong>{{ (item.product.price * item.quantity)|number_format(2, '.', ',') }} TND</strong>
+        </article>
+        {% else %}
+        <div class="empty-cart">
+            <span>♡</span>
+            <h2>Your bag is taking a little nap.</h2>
+            <p>Let’s find something worth bringing home.</p>
+            <a class="button button-dark" href="{{ path('store_catalog') }}">Find a good thing ↗</a>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if items %}
+    {% set afterDiscount = max(0, subtotal - discount) %}
+    {% set shipping = afterDiscount >= 150 ? 0 : 8 %}
+    <aside class="order-summary">
+        <div class="eyebrow">A QUICK RECAP</div>
+        <h2>Order summary</h2>
+
+        <div style="margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:1px solid var(--stone)">
+            {% if coupon %}
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:.85rem">
+                    <span>Code <strong>{{ coupon.code }}</strong> ({{ coupon.label }})</span>
+                    <form method="post" action="{{ path('store_coupon_remove') }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('coupon_remove') }}">
+                        <button class="remove-link">Remove</button>
+                    </form>
+                </div>
+            {% else %}
+                <form method="post" action="{{ path('store_coupon_apply') }}" class="coupon-form">
+                    <input type="hidden" name="_token" value="{{ csrf_token('coupon_apply') }}">
+                    <input name="code" placeholder="Promo code" aria-label="Promo code" required>
+                    <button type="submit" class="button button-light" style="padding:.5rem .9rem;font-size:.82rem">Apply</button>
+                </form>
+            {% endif %}
+        </div>
+
+        <div class="summary-row"><span>Subtotal</span><span>{{ subtotal|number_format(2, '.', ',') }} TND</span></div>
+        {% if discount > 0 %}
+            <div class="summary-row" style="color:var(--success)"><span>Discount ({{ coupon.code }})</span><span>-{{ discount|number_format(2, '.', ',') }} TND</span></div>
+        {% endif %}
+        <div class="summary-row"><span>Delivery</span><span>{% if shipping == 0 %}On us{% else %}8.00 TND{% endif %}</span></div>
+        <p class="shipping-note">
+            {% if afterDiscount < 150 %}
+                You’re {{ (150 - afterDiscount)|number_format(2, '.', ',') }} TND away from complimentary delivery.
+            {% else %}
+                Complimentary delivery unlocked. Nice.
+            {% endif %}
+        </p>
+        <div class="summary-total"><span>Total</span><strong>{{ (afterDiscount + shipping)|number_format(2, '.', ',') }} TND</strong></div>
+        <a class="button button-dark button-full" href="{{ path('store_checkout') }}">Continue to checkout <span>↗</span></a>
+        <p class="secure-note">Secure checkout · Cash on delivery</p>
+    </aside>
+    {% endif %}
+</section>
+{% endblock %}

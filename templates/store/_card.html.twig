@@ -1,0 +1,35 @@
+{% macro card(product) %}
+<article class="product-card">
+    <a class="product-image" href="{{ path('store_product', {slug: product.slug}) }}">
+        <img src="{{ product.imageUrl }}" alt="{{ product.name }}" loading="lazy" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 500%22%3E%3Crect fill=%22%23f5f3ef%22 width=%22400%22 height=%22500%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%239e9790%22 font-family=%22sans-serif%22 font-size=%2218%22%3EichriTN%3C/text%3E%3C/svg%3E'">
+        {% if product.compareAtPrice %}
+            <span class="product-tag">A good find</span>
+        {% elseif product.stock < 5 and product.stock > 0 %}
+            <span class="product-tag">Almost gone</span>
+        {% elseif product.stock == 0 %}
+            <span class="product-tag">Sold out</span>
+        {% endif %}
+        <span class="quick-view">Discover ↗</span>
+    </a>
+    <div class="product-meta">
+        <div>
+            <span class="product-category">{{ product.category.name }}{% if product.brand %} · {{ product.brand.name }}{% endif %}</span>
+            <a href="{{ path('store_product', {slug: product.slug}) }}" class="product-name">{{ product.name }}</a>
+        </div>
+        <div class="product-price">
+            {{ product.price|number_format(2, '.', ',') }} <small>TND</small>
+            {% if product.compareAtPrice %}
+                <del>{{ product.compareAtPrice|number_format(2, '.', ',') }}</del>
+            {% endif %}
+        </div>
+    </div>
+    {% if product.stock > 0 %}
+    <form method="post" action="{{ path('store_cart_add', {id: product.id}) }}" class="card-add-form">
+        <input type="hidden" name="_token" value="{{ csrf_token('add' ~ product.id) }}">
+        <input type="hidden" name="quantity" value="1">
+        <input type="hidden" name="stay" value="1">
+        <button type="submit" class="card-add-btn">+ Add to bag</button>
+    </form>
+    {% endif %}
+</article>
+{% endmacro %}

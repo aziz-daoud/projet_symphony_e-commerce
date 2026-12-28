@@ -1,0 +1,93 @@
+{% extends 'base.html.twig' %}
+{% import 'admin/_sidebar.html.twig' as sidebar %}
+{% block title %}Coupons — ichriTN Studio{% endblock %}
+{% block content %}
+<section class="admin-shell">
+    {{ sidebar.nav('coupons') }}
+    <div class="admin-content">
+        <div class="admin-top">
+            <div>
+                <div class="eyebrow">DISCOUNT CODES</div>
+                <h1>Coupons<span>.</span></h1>
+                <p>Give your customers a little gift.</p>
+            </div>
+        </div>
+
+        {# ---- Add coupon ---- #}
+        <div class="admin-panel">
+            <div class="admin-panel-heading"><h2>New coupon<span>.</span></h2></div>
+            <form class="admin-form" method="post" action="{{ path('admin_coupon_save') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('coupon') }}">
+                <input type="hidden" name="id" value="">
+                <label>Code (uppercase)
+                    <input name="code" required placeholder="SUMMER20" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
+                </label>
+                <label>Discount type
+                    <select name="discount_type">
+                        <option value="percent">Percentage (%)</option>
+                        <option value="fixed">Fixed amount (TND)</option>
+                    </select>
+                </label>
+                <label>Discount value <input type="number" min="0.01" step="0.01" name="discount_value" required placeholder="20"></label>
+                <label>Min. order amount (TND) <input type="number" min="0" step="0.01" name="min_order" placeholder="Leave empty for none"></label>
+                <label>Usage limit <input type="number" min="1" name="usage_limit" placeholder="Leave empty for unlimited"></label>
+                <label>Expires at <input type="date" name="expires_at"></label>
+                <label class="check-label"><input type="checkbox" name="active" value="1" checked> Active</label>
+                <button class="button button-dark">Create coupon ↗</button>
+            </form>
+        </div>
+
+        {# ---- Coupon list ---- #}
+        <div class="admin-panel">
+            <div class="admin-panel-heading"><h2>All coupons<span>.</span></h2></div>
+            <table class="admin-table">
+                <thead><tr><th>Code</th><th>Type</th><th>Value</th><th>Min order</th><th>Used / Limit</th><th>Expires</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                {% for coupon in coupons %}
+                <tr>
+                    <td><code style="font-weight:700;font-size:.9rem">{{ coupon.code }}</code></td>
+                    <td>{{ coupon.discountType == 'percent' ? 'Percentage' : 'Fixed' }}</td>
+                    <td><strong>{{ coupon.label }}</strong></td>
+                    <td>{{ coupon.minOrderAmount ? coupon.minOrderAmount ~ ' TND' : '—' }}</td>
+                    <td>{{ coupon.usageCount }} / {{ coupon.usageLimit ?? '∞' }}</td>
+                    <td>{{ coupon.expiresAt ? coupon.expiresAt|date('M j, Y') : '—' }}</td>
+                    <td><span class="status {{ coupon.isActive ? 'status-shipped' : 'status-cancelled' }}">{{ coupon.isActive ? 'Active' : 'Inactive' }}</span></td>
+                    <td style="display:flex;gap:.5rem">
+                        <button class="text-link" onclick="document.getElementById('edit-coupon-{{ coupon.id }}').style.display='block';this.parentElement.parentElement.style.display='none'">Edit</button>
+                        <form method="post" action="{{ path('admin_coupon_delete', {id: coupon.id}) }}" onsubmit="return confirm('Delete coupon {{ coupon.code|e('html_attr') }}?')">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete-coupon' ~ coupon.id) }}">
+                            <button class="remove-link">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr id="edit-coupon-{{ coupon.id }}" style="display:none;background:var(--cream)">
+                    <td colspan="8">
+                        <form class="admin-form" method="post" action="{{ path('admin_coupon_save') }}" style="padding:.75rem">
+                            <input type="hidden" name="_token" value="{{ csrf_token('coupon') }}">
+                            <input type="hidden" name="id" value="{{ coupon.id }}">
+                            <label>Code <input name="code" required value="{{ coupon.code }}" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()"></label>
+                            <label>Discount type
+                                <select name="discount_type">
+                                    <option value="percent" {{ coupon.discountType == 'percent' ? 'selected' }}>Percentage (%)</option>
+                                    <option value="fixed"   {{ coupon.discountType == 'fixed'   ? 'selected' }}>Fixed (TND)</option>
+                                </select>
+                            </label>
+                            <label>Value <input type="number" min="0.01" step="0.01" name="discount_value" required value="{{ coupon.discountValue }}"></label>
+                            <label>Min order <input type="number" min="0" step="0.01" name="min_order" value="{{ coupon.minOrderAmount }}"></label>
+                            <label>Usage limit <input type="number" min="1" name="usage_limit" value="{{ coupon.usageLimit }}"></label>
+                            <label>Expires <input type="date" name="expires_at" value="{{ coupon.expiresAt ? coupon.expiresAt|date('Y-m-d') : '' }}"></label>
+                            <label class="check-label"><input type="checkbox" name="active" value="1" {{ coupon.isActive ? 'checked' }}> Active</label>
+                            <button class="button button-dark">Save ↗</button>
+                            <button type="button" class="button button-light" onclick="document.getElementById('edit-coupon-{{ coupon.id }}').style.display='none'">Cancel</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8">No coupons yet. Create your first discount code above.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

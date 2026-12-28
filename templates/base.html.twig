@@ -1,24 +1,142 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
-
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
-
-        {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
-        {% if frankenphp_hot_reload %}
-        <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ichriTN — Everyday, elevated{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230a0a0a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23fafaf8' font-family='sans-serif' font-weight='800' font-size='28'%3EiT.%3C/text%3E%3C/svg%3E">
+    {% block stylesheets %}
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+    {% endblock %}
+    {% block javascripts %}
+        <script defer src="{{ asset('app.js') }}"></script>
+    {% endblock %}
+</head>
+<body>
+{% block body %}
+<div class="announcement">A little something extra — complimentary delivery on orders over 150 TND <span>✦</span></div>
+<header class="site-header">
+    <a class="brand" href="{{ path('store_home') }}">ichriTN<span>.</span></a>
+    <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+    <nav class="main-nav">
+        <a href="{{ path('store_catalog') }}">Shop all</a>
+        <a href="{{ path('store_catalog') }}?category=objects">Objects</a>
+        <a href="{{ path('store_catalog') }}?category=wear">Wear</a>
+        <a href="{{ path('store_catalog') }}?category=home">Home</a>
+        <a href="{{ path('store_catalog') }}?sort=newest">New in</a>
+    </nav>
+    <div class="header-actions">
+        {% if is_granted('ROLE_ADMIN') %}
+            <a href="{{ path('admin_dashboard') }}">Studio</a>
         {% endif %}
-    </head>
-    <body>
-        {% block body %}{% endblock %}
-    </body>
+        {% if app.user %}
+            <a href="{{ path('store_account') }}" aria-label="Account">♙ Account</a>
+        {% else %}
+            <a href="{{ path('app_login') }}">Sign in</a>
+        {% endif %}
+        <a href="{{ path('store_cart') }}" class="bag-link" id="bag-toggle" aria-controls="bag-drawer" aria-expanded="false">
+            Bag <span class="bag-count">{{ cart_count() }}</span>
+        </a>
+    </div>
+</header>
+{% set _drawerItems = cart_items() %}
+{% set _drawerSubtotal = cart_subtotal() %}
+<div class="bag-backdrop" id="bag-backdrop" hidden></div>
+<aside class="bag-drawer" id="bag-drawer" aria-label="Shopping bag" aria-hidden="true">
+    <div class="bag-drawer-head">
+        <div>
+            <span class="eyebrow" style="margin-bottom:.2rem">YOUR SELECTION</span>
+            <h2>Your bag <span>({{ cart_count() }})</span></h2>
+        </div>
+        <button type="button" class="bag-close" id="bag-close" aria-label="Close bag">✕</button>
+    </div>
+    <div class="bag-drawer-body">
+        {% for item in _drawerItems %}
+            <div class="bag-drawer-item">
+                <a href="{{ path('store_product', {slug: item.product.slug}) }}">
+                    <img src="{{ item.product.imageUrl }}" alt="{{ item.product.name }}">
+                </a>
+                <div class="bag-drawer-info">
+                    <a href="{{ path('store_product', {slug: item.product.slug}) }}" class="product-name">{{ item.product.name }}</a>
+                    <span class="bag-drawer-meta">Qty {{ item.quantity }} · {{ item.product.price|number_format(2, '.', ',') }} TND</span>
+                    <form method="post" action="{{ path('store_cart_remove', {id: item.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('remove' ~ item.id) }}">
+                        <input type="hidden" name="stay" value="1">
+                        <button type="submit" class="remove-link">Remove</button>
+                    </form>
+                </div>
+                <strong>{{ (item.product.price * item.quantity)|number_format(2, '.', ',') }} TND</strong>
+            </div>
+        {% else %}
+            <div class="bag-drawer-empty">
+                <span>♡</span>
+                <p>Your bag is empty.</p>
+                <a class="button button-dark" href="{{ path('store_catalog') }}">Browse products ↗</a>
+            </div>
+        {% endfor %}
+    </div>
+    {% if _drawerItems is not empty %}
+    <div class="bag-drawer-foot">
+        <div class="summary-row" style="border-bottom:none;padding-bottom:.25rem">
+            <span>Subtotal</span>
+            <strong>{{ _drawerSubtotal|number_format(2, '.', ',') }} TND</strong>
+        </div>
+        <p class="shipping-note" style="padding:.25rem 0 .9rem">
+            {% if _drawerSubtotal < 150 %}
+                {{ (150 - _drawerSubtotal)|number_format(2, '.', ',') }} TND away from free delivery.
+            {% else %}
+                Complimentary delivery unlocked.
+            {% endif %}
+        </p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem">
+            <a class="button button-light button-full" href="{{ path('store_cart') }}">View bag</a>
+            <a class="button button-dark button-full" href="{{ path('store_checkout') }}">Checkout ↗</a>
+        </div>
+    </div>
+    {% endif %}
+</aside>
+{% for type, messages in app.flashes %}
+    {% for message in messages %}
+        <div class="flash flash-{{ type }}">{{ message }}</div>
+    {% endfor %}
+{% endfor %}
+<main>{% block content %}{% endblock %}</main>
+<footer class="site-footer">
+    <div class="footer-main">
+        <div>
+            <a class="brand brand-light" href="{{ path('store_home') }}">ichriTN<span>.</span></a>
+            <p>Thoughtful things for everyday living.<br>Made to be used, loved and kept.</p>
+        </div>
+        <div>
+            <strong>Explore</strong>
+            <a href="{{ path('store_catalog') }}">Shop all</a>
+            <a href="{{ path('store_catalog') }}?sort=newest">New arrivals</a>
+            <a href="{{ path('store_account') }}">Your account</a>
+        </div>
+        <div>
+            <strong>Need a hand?</strong>
+            <a href="mailto:hello@ichritn.tn">hello@ichritn.tn</a>
+            <a href="{{ path('store_account') }}">Orders &amp; delivery</a>
+            <span>Mon–Fri, 9am–5pm</span>
+        </div>
+        <div>
+            <strong>Stay in the loop</strong>
+            <p>Notes on new things and good living.</p>
+            <form class="newsletter" action="#" onsubmit="return false">
+                <input type="email" placeholder="Your email address" aria-label="Your email address">
+                <button type="submit" aria-label="Subscribe">→</button>
+            </form>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>© {{ 'now'|date('Y') }} ichriTN Studio</span>
+        <span>Thoughtfully selected, always.</span>
+        <span>Made in Tunisia&nbsp; ✳</span>
+    </div>
+</footer>
+{% endblock %}
+</body>
 </html>

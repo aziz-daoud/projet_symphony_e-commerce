@@ -1,0 +1,162 @@
+{% extends 'base.html.twig' %}
+{% import 'store/_card.html.twig' as cards %}
+{% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> SMALL THINGS, BIG FEELING</div>
+        <h1>Make room for<br><em>the good stuff.</em></h1>
+        <p>Considered objects for everyday rituals. Designed to stay, made to be lived with.</p>
+        <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+            <a class="button button-dark" href="{{ path('store_catalog') }}">Explore the collection <span>↗</span></a>
+            <a class="button button-light" href="{{ path('store_catalog') }}?sort=newest">New arrivals</a>
+        </div>
+        <div class="hero-note"><span>01 / 04</span><span>Thoughtfully chosen for everyday life</span></div>
+    </div>
+    <div class="hero-image">
+        <img src="https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=1400&q=85" alt="Sculptural ceramic homeware in warm natural light">
+        <div class="hero-image-label">THE SLOW MORNING EDIT <span>— 01</span></div>
+    </div>
+    <div class="hero-side">OBJECTS WITH A LITTLE MORE MEANING &nbsp; ✳ &nbsp; OBJECTS WITH A LITTLE MORE MEANING &nbsp; ✳</div>
+</section>
+
+<section class="trust-row">
+    <span>✳ &nbsp; Thoughtfully sourced</span>
+    <span>◷ &nbsp; 2–4 day delivery</span>
+    <span>↗ &nbsp; Free delivery over 150 TND</span>
+    <span>✓ &nbsp; Cash on delivery</span>
+</section>
+
+<section class="section section-categories">
+    <div class="section-heading">
+        <div>
+            <div class="eyebrow">FIND YOUR THING</div>
+            <h2>Rooms to explore<span>.</span></h2>
+        </div>
+        <a class="text-link" href="{{ path('store_catalog') }}">All categories ↗</a>
+    </div>
+    <div class="category-grid">
+        {% for category in categories|slice(0, 4) %}
+        <a class="category-card" href="{{ path('store_catalog', {category: category.slug}) }}">
+            <img src="{{ category.image ?: 'https://images.unsplash.com/photo-1490312278390-ab64016e0aa9?auto=format&fit=crop&w=800&q=80' }}" alt="{{ category.name }}" loading="lazy">
+            <div>
+                <span>{{ category.description|default('Curated essentials')|slice(0, 48) }}</span>
+                <h3>{{ category.name }}</h3>
+                <b>↗</b>
+            </div>
+        </a>
+        {% else %}
+        <p class="empty-state">Categories are being curated. Check back soon.</p>
+        {% endfor %}
+    </div>
+    {% if categories|length > 4 %}
+    <div class="category-pills">
+        {% for category in categories|slice(4) %}
+            <a class="pill-link" href="{{ path('store_catalog', {category: category.slug}) }}">{{ category.name }} ↗</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
+<section class="section featured-section">
+    <div class="section-heading">
+        <div>
+            <div class="eyebrow">A FEW GOOD THINGS</div>
+            <h2>Featured picks<span>.</span></h2>
+            <p>Meet the pieces everyone’s making room for.</p>
+        </div>
+        <a class="text-link" href="{{ path('store_catalog') }}">Shop everything ↗</a>
+    </div>
+    <div class="product-grid">
+        {% for product in featured|slice(0, 8) %}
+            {{ cards.card(product) }}
+        {% else %}
+            {% for product in products|slice(0, 4) %}
+                {{ cards.card(product) }}
+            {% else %}
+                <p class="empty-state">Our first edit is on its way. Check back soon.</p>
+            {% endfor %}
+        {% endfor %}
+    </div>
+</section>
+
+<section class="promo-banner">
+    <div class="promo-banner-inner">
+        <div>
+            <div class="eyebrow" style="color:var(--muted)">LIMITED TIME OFFER</div>
+            <h2>Enjoy 15% off your first edit<span>.</span></h2>
+            <p>Use code <strong>WELCOME15</strong> on orders over 80 TND, or <strong>ICHRITN20</strong> for 20 TND off orders over 120 TND at checkout.</p>
+        </div>
+        <a class="button button-light" href="{{ path('store_catalog') }}">Shop with code ↗</a>
+    </div>
+</section>
+
+{% if offers is not empty %}
+<section class="section">
+    <div class="section-heading">
+        <div>
+            <div class="eyebrow">SPECIAL OFFERS</div>
+            <h2>Good finds, on sale<span>.</span></h2>
+            <p>Seasonal markdowns on select favourites while stock lasts.</p>
+        </div>
+        <a class="text-link" href="{{ path('store_catalog') }}">View all ↗</a>
+    </div>
+    <div class="product-grid">
+        {% for product in offers %}
+            {{ cards.card(product) }}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="editorial">
+    <div class="editorial-image">
+        <img src="https://images.unsplash.com/photo-1490312278390-ab64016e0aa9?auto=format&fit=crop&w=1200&q=85" alt="Quietly considered objects for the home">
+    </div>
+    <div class="editorial-copy">
+        <div class="eyebrow">A NOTE FROM US</div>
+        <h2>Fewer things.<br><em>Better stories.</em></h2>
+        <p>We believe in the pieces you reach for every day. The cup that fits just right. The bag that goes everywhere. The soft throw that somehow always ends up on the sofa.</p>
+        <a class="text-link" href="{{ path('store_catalog') }}">Get to know us ↗</a>
+        <span class="editorial-mark">t.</span>
+    </div>
+</section>
+
+<section class="section new-arrivals">
+    <div class="section-heading">
+        <div>
+            <div class="eyebrow">JUST LANDED</div>
+            <h2>Fresh on the shelf<span>.</span></h2>
+        </div>
+        <a class="text-link" href="{{ path('store_catalog') }}?sort=newest">See what’s new ↗</a>
+    </div>
+    <div class="product-grid">
+        {% for product in products|slice(0, 8) %}
+            {{ cards.card(product) }}
+        {% else %}
+            <div class="empty-state">Good things take a little time. New arrivals are coming soon.</div>
+        {% endfor %}
+    </div>
+</section>
+
+{% if brands is not empty %}
+<section class="section brands-band">
+    <div class="section-heading">
+        <div>
+            <div class="eyebrow">OUR MAKERS</div>
+            <h2>Independent brands we carry<span>.</span></h2>
+        </div>
+    </div>
+    <div class="brand-strip">
+        {% for brand in brands %}
+            <a class="brand-chip" href="{{ path('store_catalog', {brand: brand.slug}) }}">{{ brand.name }}</a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="quote-band">
+    <div class="quote-star">✳</div>
+    <p>“A little more intentional.<br>A lot more <em>you.</em>”</p>
+    <span>THE ICHRITN WAY</span>
+</section>
+{% endblock %}

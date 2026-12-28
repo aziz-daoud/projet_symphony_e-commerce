@@ -1,0 +1,81 @@
+{% extends 'base.html.twig' %}
+{% import 'admin/_sidebar.html.twig' as sidebar %}
+{% block title %}Brands — ichriTN Studio{% endblock %}
+{% block content %}
+<section class="admin-shell">
+    {{ sidebar.nav('brands') }}
+    <div class="admin-content">
+        <div class="admin-top">
+            <div>
+                <div class="eyebrow">THE MAKERS</div>
+                <h1>Brands<span>.</span></h1>
+                <p>The labels behind the things.</p>
+            </div>
+        </div>
+
+        {# ---- Add brand ---- #}
+        <div class="admin-panel">
+            <div class="admin-panel-heading"><h2>Add a brand<span>.</span></h2></div>
+            <form class="admin-form" method="post" action="{{ path('admin_brand_save') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('brand') }}">
+                <input type="hidden" name="id" value="">
+                <label>Brand name <input name="name" required placeholder="Acme Studio"></label>
+                <label>Website <input name="website" placeholder="https://acmestudio.com"></label>
+                <label>Logo URL <input name="logo" placeholder="https://…/logo.png"></label>
+                <label class="wide">About the brand <textarea name="description" rows="2" placeholder="A short description…"></textarea></label>
+                <label class="check-label"><input type="checkbox" name="active" value="1" checked> Active</label>
+                <button class="button button-dark">Create brand ↗</button>
+            </form>
+        </div>
+
+        {# ---- Brand list ---- #}
+        <div class="admin-panel">
+            <div class="admin-panel-heading"><h2>All brands<span>.</span></h2></div>
+            <table class="admin-table">
+                <thead><tr><th>Logo</th><th>Name</th><th>Website</th><th>Status</th><th>Created</th><th></th></tr></thead>
+                <tbody>
+                {% for brand in brands %}
+                <tr>
+                    <td>
+                        {% if brand.logo %}
+                        <img src="{{ brand.logo }}" alt="{{ brand.name }}" style="width:40px;height:40px;object-fit:contain;border-radius:4px;background:var(--cream)">
+                        {% else %}
+                        <span style="font-size:1.5rem">◈</span>
+                        {% endif %}
+                    </td>
+                    <td><strong>{{ brand.name }}</strong></td>
+                    <td>{% if brand.website %}<a href="{{ brand.website }}" target="_blank" rel="noopener" class="text-link">{{ brand.website|replace({'https://':'','http://':''}) }}</a>{% else %}—{% endif %}</td>
+                    <td><span class="status {{ brand.isActive ? 'status-shipped' : 'status-cancelled' }}">{{ brand.isActive ? 'Active' : 'Inactive' }}</span></td>
+                    <td>{{ brand.createdAt|date('M j, Y') }}</td>
+                    <td style="display:flex;gap:.5rem">
+                        <button class="text-link" onclick="document.getElementById('edit-brand-{{ brand.id }}').style.display='block';this.parentElement.parentElement.style.display='none'">Edit</button>
+                        <form method="post" action="{{ path('admin_brand_delete', {id: brand.id}) }}" onsubmit="return confirm('Delete brand {{ brand.name|e('html_attr') }}?')">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete-brand' ~ brand.id) }}">
+                            <button class="remove-link">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr id="edit-brand-{{ brand.id }}" style="display:none;background:var(--cream)">
+                    <td colspan="6">
+                        <form class="admin-form" method="post" action="{{ path('admin_brand_save') }}" style="padding:.75rem">
+                            <input type="hidden" name="_token" value="{{ csrf_token('brand') }}">
+                            <input type="hidden" name="id" value="{{ brand.id }}">
+                            <label>Name <input name="name" required value="{{ brand.name }}"></label>
+                            <label>Website <input name="website" value="{{ brand.website }}"></label>
+                            <label>Logo URL <input name="logo" value="{{ brand.logo }}"></label>
+                            <label class="wide">Description <textarea name="description" rows="2">{{ brand.description }}</textarea></label>
+                            <label class="check-label"><input type="checkbox" name="active" value="1" {{ brand.isActive ? 'checked' }}> Active</label>
+                            <button class="button button-dark">Save ↗</button>
+                            <button type="button" class="button button-light" onclick="document.getElementById('edit-brand-{{ brand.id }}').style.display='none'">Cancel</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6">No brands yet. Add your first one above.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

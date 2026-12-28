@@ -1,0 +1,96 @@
+{% extends 'base.html.twig' %}
+{% block title %}Checkout — ichriTN{% endblock %}
+{% block content %}
+<section class="page-intro page-intro-small">
+    <div class="eyebrow">ALMOST YOURS</div>
+    <h1>Checkout<span>.</span></h1>
+</section>
+
+<section class="checkout-layout">
+    <form class="checkout-form" method="post">
+        <input type="hidden" name="_token" value="{{ csrf_token('checkout') }}">
+        <div class="checkout-section">
+            <div class="checkout-step">01</div>
+            <div>
+                <h2>Where should we send it?</h2>
+                <p>We’ll bring your good things right to your door.</p>
+            </div>
+        </div>
+
+        {% if addresses is not empty %}
+            <div class="saved-picker">
+                <span style="font-size:.8rem;color:var(--mid);display:block;margin-bottom:.5rem">Use a saved address:</span>
+                <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                    {% for addr in addresses %}
+                        <button type="button" class="button button-light" style="padding:.4rem .8rem;font-size:.8rem"
+                                onclick="fillAddr('{{ addr.street|e('js') }}','{{ addr.city|e('js') }}','{{ addr.postalCode|e('js') }}','{{ addr.country|e('js') }}')">
+                            {{ addr.label }}
+                        </button>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        <label class="form-label">Street address
+            <input required name="address" id="f-address" value="{{ data.address }}" autocomplete="street-address" placeholder="12 Rue de la Paix">
+            {% if errors.address is defined %}<small class="field-error">{{ errors.address }}</small>{% endif %}
+        </label>
+        <div class="form-row">
+            <label class="form-label">City
+                <input required name="city" id="f-city" value="{{ data.city }}" autocomplete="address-level2" placeholder="Tunis">
+                {% if errors.city is defined %}<small class="field-error">{{ errors.city }}</small>{% endif %}
+            </label>
+            <label class="form-label">Postal code
+                <input required name="postalCode" id="f-postal" value="{{ data.postalCode }}" autocomplete="postal-code" placeholder="1000">
+                {% if errors.postalCode is defined %}<small class="field-error">{{ errors.postalCode }}</small>{% endif %}
+            </label>
+        </div>
+        <label class="form-label">Country
+            <input required name="country" id="f-country" value="{{ data.country }}" autocomplete="country-name">
+        </label>
+
+        <div class="checkout-section payment-head">
+            <div class="checkout-step">02</div>
+            <div>
+                <h2>How would you like to pay?</h2>
+                <p>Simple, secure and no surprises.</p>
+            </div>
+        </div>
+        <label class="payment-option">
+            <input type="radio" checked disabled>
+            <span><strong>Cash on delivery</strong><small>Pay when your order arrives. No payment is taken online.</small></span>
+            <b>COD</b>
+        </label>
+        <button class="button button-dark button-full submit-order">Place your order <span>↗</span></button>
+        <p class="terms-note">By placing your order, you agree to our delivery and returns policy.</p>
+    </form>
+
+    {% set afterDiscount = max(0, subtotal - discount) %}
+    {% set shipping = afterDiscount >= 150 ? 0 : 8 %}
+    <aside class="order-summary checkout-summary">
+        <div class="eyebrow">IN YOUR BAG</div>
+        <h2>Your picks</h2>
+        {% for item in items %}
+        <div class="checkout-line">
+            <img src="{{ item.product.imageUrl }}" alt="{{ item.product.name }}">
+            <span>{{ item.product.name }}<small>Qty {{ item.quantity }}</small></span>
+            <strong>{{ (item.product.price * item.quantity)|number_format(2, '.', ',') }}</strong>
+        </div>
+        {% endfor %}
+        <div class="summary-row"><span>Subtotal</span><span>{{ subtotal|number_format(2, '.', ',') }} TND</span></div>
+        {% if discount > 0 %}
+            <div class="summary-row" style="color:var(--success)"><span>Discount ({{ coupon.code }})</span><span>-{{ discount|number_format(2, '.', ',') }} TND</span></div>
+        {% endif %}
+        <div class="summary-row"><span>Delivery</span><span>{% if shipping == 0 %}On us{% else %}8.00 TND{% endif %}</span></div>
+        <div class="summary-total"><span>Total</span><strong>{{ (afterDiscount + shipping)|number_format(2, '.', ',') }} TND</strong></div>
+    </aside>
+</section>
+<script>
+function fillAddr(s, c, p, co) {
+    document.getElementById('f-address').value = s;
+    document.getElementById('f-city').value = c;
+    document.getElementById('f-postal').value = p;
+    document.getElementById('f-country').value = co;
+}
+</script>
+{% endblock %}

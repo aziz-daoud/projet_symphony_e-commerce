@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+{% import 'store/_card.html.twig' as cards %}
+{% block title %}Shop the collection — ichriTN{% endblock %}
+{% block content %}
+<section class="page-intro">
+    <div class="eyebrow">THE GOOD STUFF, ALL IN ONE PLACE</div>
+    <h1>Shop all<span>.</span></h1>
+    <p>Take your time. Find something you love.</p>
+</section>
+
+<section class="catalog-wrap">
+    <aside class="filters">
+        <span class="filter-title">Categories</span>
+        <a class="filter-link {{ selectedCategory == '' ? 'active' : '' }}" href="{{ path('store_catalog', selectedBrand ? {brand: selectedBrand} : {}) }}">Everything <small>↗</small></a>
+        {% for category in categories %}
+            <a class="filter-link {{ selectedCategory == category.slug ? 'active' : '' }}" href="{{ path('store_catalog', {category: category.slug}|merge(selectedBrand ? {brand: selectedBrand} : {})) }}">{{ category.name }} <small>↗</small></a>
+        {% endfor %}
+
+        {% if brands is not empty %}
+            <span class="filter-title" style="margin-top:2rem">Brands</span>
+            <a class="filter-link {{ selectedBrand == '' ? 'active' : '' }}" href="{{ path('store_catalog', selectedCategory ? {category: selectedCategory} : {}) }}">All brands <small>↗</small></a>
+            {% for brand in brands %}
+                <a class="filter-link {{ selectedBrand == brand.slug ? 'active' : '' }}" href="{{ path('store_catalog', {brand: brand.slug}|merge(selectedCategory ? {category: selectedCategory} : {})) }}">{{ brand.name }} <small>↗</small></a>
+            {% endfor %}
+        {% endif %}
+
+        <div class="filter-note">
+            <span>✳</span>
+            <p>Good things, picked with a little more care.</p>
+        </div>
+    </aside>
+
+    <div class="catalog-content">
+        <form class="catalog-tools" method="get">
+            <label class="search-field">⌕ <input name="q" value="{{ q }}" placeholder="Find your thing..."></label>
+            {% if selectedCategory %}<input type="hidden" name="category" value="{{ selectedCategory }}">{% endif %}
+            {% if selectedBrand %}<input type="hidden" name="brand" value="{{ selectedBrand }}">{% endif %}
+            <span>{{ products|length }} lovely things</span>
+            <select name="sort" onchange="this.form.submit()">
+                <option value="newest" {{ sort == 'newest' ? 'selected' }}>Newest first</option>
+                <option value="price_asc" {{ sort == 'price_asc' ? 'selected' }}>Price: low to high</option>
+                <option value="price_desc" {{ sort == 'price_desc' ? 'selected' }}>Price: high to low</option>
+                <option value="name" {{ sort == 'name' ? 'selected' }}>Name</option>
+            </select>
+            <button class="visually-hidden">Search</button>
+        </form>
+
+        <div class="product-grid">
+            {% for product in products %}
+                {{ cards.card(product) }}
+            {% else %}
+                <div class="empty-state">Nothing here just yet. Try a different search.</div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

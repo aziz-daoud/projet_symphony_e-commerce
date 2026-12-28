@@ -1,0 +1,85 @@
+{% extends 'base.html.twig' %}
+{% block title %}Your account — ichriTN{% endblock %}
+{% block content %}
+<section class="page-intro page-intro-small">
+    <div class="eyebrow">GOOD TO HAVE YOU HERE</div>
+    <h1>Your account<span>.</span></h1>
+    <p>{{ app.user.fullName }} · {{ app.user.email }} &nbsp; <a class="text-link" href="{{ path('app_logout') }}">Sign out ↗</a></p>
+</section>
+
+<section class="account-layout">
+    <div class="account-panel">
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">THE PAPER TRAIL</div>
+                <h2>Your orders<span>.</span></h2>
+            </div>
+        </div>
+        {% for order in orders %}
+            <a class="account-order" href="{{ path('store_confirmation', {number: order.orderNumber}) }}">
+                <div>
+                    <strong>{{ order.orderNumber }}</strong>
+                    <span>{{ order.createdAt|date('M j, Y') }} · {{ order.status|capitalize }}</span>
+                </div>
+                <b>{{ order.total|number_format(2, '.', ',') }} TND ↗</b>
+            </a>
+        {% else %}
+            <p>No orders yet. The good stuff is waiting.</p>
+        {% endfor %}
+    </div>
+
+    <div class="account-panel">
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">YOUR PROFILE</div>
+                <h2>Account details<span>.</span></h2>
+            </div>
+        </div>
+        <form action="{{ path('store_profile_update') }}" method="post" class="address-form" style="margin-top:0;margin-bottom:2rem">
+            <input type="hidden" name="_token" value="{{ csrf_token('profile') }}">
+            <label class="form-label">Full name
+                <input required name="fullName" value="{{ app.user.fullName }}">
+            </label>
+            <button class="button button-dark" style="align-self:start">Update name</button>
+        </form>
+
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">READY WHEN YOU ARE</div>
+                <h2>Your addresses<span>.</span></h2>
+            </div>
+        </div>
+        {% for address in addresses %}
+            <div class="saved-address">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                    <strong>{{ address.label }}</strong>
+                    <form method="post" action="{{ path('store_address_delete', {id: address.id}) }}" onsubmit="return confirm('Remove this address?')">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete-address' ~ address.id) }}">
+                        <button class="remove-link">Remove</button>
+                    </form>
+                </div>
+                <span>{{ address.recipient }}</span>
+                <span>{{ address.street }}, {{ address.city }} {{ address.postalCode }}, {{ address.country }}</span>
+            </div>
+        {% else %}
+            <p>Keep your favourite delivery details close.</p>
+        {% endfor %}
+
+        <details class="address-details">
+            <summary class="text-link">+ Add an address</summary>
+            <form action="{{ path('store_address_add') }}" method="post" class="address-form">
+                <input type="hidden" name="_token" value="{{ csrf_token('address') }}">
+                <input required name="label" placeholder="Label · Home">
+                <input required name="recipient" placeholder="Recipient name">
+                <input required name="street" placeholder="Street address">
+                <div class="form-row">
+                    <input required name="city" placeholder="City">
+                    <input name="postalCode" placeholder="Postal code">
+                </div>
+                <input name="country" value="Tunisia" placeholder="Country">
+                <button class="button button-dark">Save address</button>
+            </form>
+        </details>
+    </div>
+</section>
+{% endblock %}

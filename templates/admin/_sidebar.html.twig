@@ -1,0 +1,14 @@
+{% macro nav(active) %}
+<aside class="admin-side">
+    <a class="brand brand-light" href="{{ path('store_home') }}">ichriTN<span>.</span></a>
+    <span class="admin-label">STUDIO</span>
+    <a class="admin-nav {{ active == 'dashboard'  ? 'active' }}" href="{{ path('admin_dashboard') }}">▦ &nbsp; Overview</a>
+    <a class="admin-nav {{ active == 'products'   ? 'active' }}" href="{{ path('admin_products') }}">◇ &nbsp; Products</a>
+    <a class="admin-nav {{ active == 'categories' ? 'active' }}" href="{{ path('admin_categories') }}">▧ &nbsp; Categories</a>
+    <a class="admin-nav {{ active == 'brands'     ? 'active' }}" href="{{ path('admin_brands') }}">◈ &nbsp; Brands</a>
+    <a class="admin-nav {{ active == 'coupons'    ? 'active' }}" href="{{ path('admin_coupons') }}">◎ &nbsp; Coupons</a>
+    <a class="admin-nav {{ active == 'orders'     ? 'active' }}" href="{{ path('admin_orders') }}">↗ &nbsp; Orders</a>
+    <a class="admin-nav {{ active == 'customers'  ? 'active' }}" href="{{ path('admin_customers') }}">♙ &nbsp; Customers</a>
+    <a class="admin-back" href="{{ path('store_home') }}">← Back to shop</a>
+</aside>
+{% endmacro %}

@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+{% import 'admin/_sidebar.html.twig' as sidebar %}
+{% block title %}Customers — ichriTN Studio{% endblock %}
+{% block content %}
+<section class="admin-shell">
+    {{ sidebar.nav('customers') }}
+    <div class="admin-content">
+        <div class="admin-top">
+            <div>
+                <div class="eyebrow">YOUR PEOPLE</div>
+                <h1>Customers<span>.</span></h1>
+                <p>Everyone who's trusted you with their order.</p>
+            </div>
+        </div>
+
+        <div class="admin-panel">
+            <div class="admin-panel-heading"><h2>All customers<span>.</span></h2><span style="font-size:.82rem;color:var(--mid)">{{ customers|length }} registered</span></div>
+            <table class="admin-table">
+                <thead><tr><th>Name</th><th>Email</th><th>Roles</th><th>Joined</th></tr></thead>
+                <tbody>
+                {% for customer in customers %}
+                <tr>
+                    <td><strong>{{ customer.fullName }}</strong></td>
+                    <td>{{ customer.email }}</td>
+                    <td>
+                        {% for role in customer.roles %}
+                        <span class="status {{ role == 'ROLE_ADMIN' ? 'status-processing' : 'status-shipped' }}" style="margin-right:.25rem">{{ role|replace({'ROLE_':''}) }}</span>
+                        {% endfor %}
+                    </td>
+                    <td>{{ customer.createdAt|date('M j, Y') }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">No customers yet.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

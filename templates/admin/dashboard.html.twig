@@ -1,0 +1,89 @@
+{% extends 'base.html.twig' %}
+{% import 'admin/_sidebar.html.twig' as sidebar %}
+{% block title %}Studio overview — ichriTN{% endblock %}
+{% block content %}
+<section class="admin-shell">
+    {{ sidebar.nav('dashboard') }}
+    <div class="admin-content">
+        <div class="admin-top">
+            <div>
+                <div class="eyebrow">YOUR LITTLE CORNER OF THE INTERNET</div>
+                <h1>Good morning<span>.</span></h1>
+                <p>Here's how things are looking at ichriTN.</p>
+            </div>
+            <a class="button button-dark" href="{{ path('admin_products') }}">Add a product ↗</a>
+        </div>
+
+        <div class="stat-grid">
+            <article>
+                <span>Gross sales</span>
+                <strong>{{ revenue|number_format(2,'.',',') }} <small>TND</small></strong>
+                <em>All-time (excl. cancelled)</em>
+            </article>
+            <article>
+                <span>Orders to look after</span>
+                <strong>{{ pending }}</strong>
+                <em>Currently pending</em>
+            </article>
+            <article>
+                <span>Things on the shelf</span>
+                <strong>{{ products }}</strong>
+                <em>Active catalogue</em>
+            </article>
+            <article>
+                <span>Your people</span>
+                <strong>{{ customers }}</strong>
+                <em>Registered customers</em>
+            </article>
+        </div>
+
+        <div class="stat-grid" style="margin-bottom:2rem">
+            <article>
+                <span>Brands</span>
+                <strong>{{ brands }}</strong>
+                <em><a class="text-link" href="{{ path('admin_brands') }}">Manage ↗</a></em>
+            </article>
+            <article>
+                <span>Active coupons</span>
+                <strong>{{ coupons }}</strong>
+                <em><a class="text-link" href="{{ path('admin_coupons') }}">Manage ↗</a></em>
+            </article>
+        </div>
+
+        <div class="admin-panel">
+            <div class="admin-panel-heading">
+                <div>
+                    <div class="eyebrow">THE LATEST</div>
+                    <h2>Recent orders<span>.</span></h2>
+                </div>
+                <a class="text-link" href="{{ path('admin_orders') }}">All orders ↗</a>
+            </div>
+            <table class="admin-table">
+                <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Status</th><th>Total</th></tr></thead>
+                <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>{{ order.orderNumber }}</td>
+                    <td>{{ order.user.fullName }}</td>
+                    <td>{{ order.createdAt|date('M j, Y') }}</td>
+                    <td><span class="status status-{{ order.status }}">{{ order.status|capitalize }}</span></td>
+                    <td>{{ order.total|number_format(2,'.',',') }} TND</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">No orders just yet.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="admin-shortcuts">
+            <a href="{{ path('admin_products') }}"><span>◇</span><strong>Manage products</strong><small>Keep the shelves looking good ↗</small></a>
+            <a href="{{ path('admin_categories') }}"><span>▧</span><strong>Categories</strong><small>Curate what people discover ↗</small></a>
+            <a href="{{ path('admin_brands') }}"><span>◈</span><strong>Brands</strong><small>Manage your brand catalogue ↗</small></a>
+            <a href="{{ path('admin_coupons') }}"><span>◎</span><strong>Coupons</strong><small>Create discount codes ↗</small></a>
+            <a href="{{ path('admin_orders') }}"><span>↗</span><strong>Orders</strong><small>See what needs attention ↗</small></a>
+            <a href="{{ path('admin_customers') }}"><span>♙</span><strong>Customers</strong><small>View your community ↗</small></a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'base.html.twig' %}
+{% import 'admin/_sidebar.html.twig' as sidebar %}
+{% block title %}Categories — ichriTN Studio{% endblock %}
+{% block content %}
+<section class="admin-shell">
+    {{ sidebar.nav('categories') }}
+    <div class="admin-content">
+        <div class="admin-top">
+            <div>
+                <div class="eyebrow">A PLACE FOR EVERYTHING</div>
+                <h1>Categories<span>.</span></h1>
+                <p>Keep the collection feeling considered.</p>
+            </div>
+        </div>
+
+        {# ---- Add category ---- #}
+        <div class="admin-panel">
+            <div class="admin-panel-heading"><h2>New category<span>.</span></h2></div>
+            <form class="admin-form" method="post" action="{{ path('admin_category_save') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('category') }}">
+                <input type="hidden" name="id" value="">
+                <label>Name <input name="name" required placeholder="Objects"></label>
+                <label>Image URL <input name="image" placeholder="https://…"></label>
+                <label class="wide">Description <textarea name="description" rows="2"></textarea></label>
+                <button class="button button-dark">Create ↗</button>
+            </form>
+        </div>
+
+        {# ---- Category list ---- #}
+        <div class="admin-panel">
+            <div class="admin-panel-heading"><h2>Collections<span>.</span></h2></div>
+            <table class="admin-table">
+                <thead><tr><th>Name</th><th>Slug</th><th>Description</th><th></th></tr></thead>
+                <tbody>
+                {% for cat in categories %}
+                <tr>
+                    <td><strong>{{ cat.name }}</strong></td>
+                    <td><code>{{ cat.slug }}</code></td>
+                    <td>{{ cat.description|default('—')|truncate(60) }}</td>
+                    <td style="display:flex;gap:.5rem">
+                        {# Edit inline via modal — simple approach: show edit form row #}
+                        <button class="text-link" onclick="document.getElementById('edit-cat-{{ cat.id }}').style.display='block';this.parentElement.parentElement.style.display='none'">Edit</button>
+                        <form method="post" action="{{ path('admin_category_delete', {id: cat.id}) }}" onsubmit="return confirm('Delete category {{ cat.name|e('html_attr') }}?')">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete-category' ~ cat.id) }}">
+                            <button class="remove-link">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr id="edit-cat-{{ cat.id }}" style="display:none;background:var(--cream)">
+                    <td colspan="4">
+                        <form class="admin-form" method="post" action="{{ path('admin_category_save') }}" style="padding:.75rem">
+                            <input type="hidden" name="_token" value="{{ csrf_token('category') }}">
+                            <input type="hidden" name="id" value="{{ cat.id }}">
+                            <label>Name <input name="name" required value="{{ cat.name }}"></label>
+                            <label>Image URL <input name="image" value="{{ cat.image }}"></label>
+                            <label class="wide">Description <textarea name="description" rows="2">{{ cat.description }}</textarea></label>
+                            <button class="button button-dark">Save changes ↗</button>
+                            <button type="button" class="button button-light" onclick="document.getElementById('edit-cat-{{ cat.id }}').style.display='none'">Cancel</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">No categories yet.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

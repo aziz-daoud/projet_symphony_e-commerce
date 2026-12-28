@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+{% import 'admin/_sidebar.html.twig' as sidebar %}
+{% block title %}Orders — ichriTN Studio{% endblock %}
+{% block content %}
+<section class="admin-shell">
+    {{ sidebar.nav('orders') }}
+    <div class="admin-content">
+        <div class="admin-top">
+            <div>
+                <div class="eyebrow">THE PAPER TRAIL</div>
+                <h1>Orders<span>.</span></h1>
+                <p>Every order, in one place.</p>
+            </div>
+        </div>
+
+        <div class="admin-panel">
+            <div class="admin-panel-heading"><h2>All orders<span>.</span></h2><span style="font-size:.82rem;color:var(--mid)">{{ orders|length }} total</span></div>
+            <table class="admin-table">
+                <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th><th>Update status</th></tr></thead>
+                <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td><strong>{{ order.orderNumber }}</strong></td>
+                    <td>{{ order.user.fullName }}<br><small style="color:var(--mid)">{{ order.user.email }}</small></td>
+                    <td>{{ order.createdAt|date('M j, Y') }}</td>
+                    <td>{{ order.total|number_format(2,'.',',') }} TND</td>
+                    <td><span class="status status-{{ order.status }}">{{ order.status|capitalize }}</span></td>
+                    <td>
+                        <form method="post" action="{{ path('admin_order_status', {id: order.id}) }}" style="display:flex;gap:.5rem;align-items:center">
+                            <input type="hidden" name="_token" value="{{ csrf_token('status' ~ order.id) }}">
+                            <select name="status">
+                                {% for s in ['pending','processing','shipped','delivered','cancelled'] %}
+                                <option value="{{ s }}" {{ order.status == s ? 'selected' }}>{{ s|capitalize }}</option>
+                                {% endfor %}
+                            </select>
+                            <button class="button button-dark" style="padding:.4rem .9rem;font-size:.8rem">Update</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6">No orders yet.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

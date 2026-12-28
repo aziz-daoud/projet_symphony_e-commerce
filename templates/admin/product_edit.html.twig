@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+{% import 'admin/_sidebar.html.twig' as sidebar %}
+{% block title %}Edit {{ product.name }} — ichriTN Studio{% endblock %}
+{% block content %}
+<section class="admin-shell">
+    {{ sidebar.nav('products') }}
+    <div class="admin-content">
+        <div class="admin-top">
+            <div>
+                <div class="eyebrow">EDITING</div>
+                <h1>{{ product.name }}<span>.</span></h1>
+            </div>
+            <a class="button button-light" href="{{ path('admin_products') }}">← Back to products</a>
+        </div>
+
+        <div class="admin-panel">
+            <div class="admin-panel-heading"><h2>Update product<span>.</span></h2></div>
+            <form class="admin-form" method="post" action="{{ path('admin_product_save') }}" enctype="multipart/form-data">
+                <input type="hidden" name="_token" value="{{ csrf_token('product') }}">
+                <input type="hidden" name="id" value="{{ product.id }}">
+
+                <label>Product name <input required name="name" value="{{ product.name }}"></label>
+                <label>Category
+                    <select name="category" required>
+                        {% for cat in categories %}
+                        <option value="{{ cat.id }}" {{ product.category.id == cat.id ? 'selected' }}>{{ cat.name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Brand
+                    <select name="brand">
+                        <option value="">— none —</option>
+                        {% for b in brands %}
+                        <option value="{{ b.id }}" {{ product.brand and product.brand.id == b.id ? 'selected' }}>{{ b.name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Price (TND) <input type="number" min="0" step="0.01" name="price" required value="{{ product.price }}"></label>
+                <label>Compare-at price <input type="number" min="0" step="0.01" name="compare_price" value="{{ product.compareAtPrice }}"></label>
+                <label>Stock <input type="number" min="0" name="stock" required value="{{ product.stock }}"></label>
+
+                <label class="wide">
+                    Replace image — upload a new file
+                    {% if product.image and not (product.image starts with 'http') %}
+                    <img src="/uploads/products/{{ product.image }}" alt="" class="image-preview show" id="current-img">
+                    {% elseif product.image starts with 'http' %}
+                    <img src="{{ product.image }}" alt="" class="image-preview show" id="current-img">
+                    {% endif %}
+                    <input type="file" name="image_file" accept="image/jpeg,image/png,image/webp,image/gif">
+                    <small class="upload-hint">Leave empty to keep current image. JPG / PNG / WebP · max 5 MB</small>
+                </label>
+                <label class="wide">Description
+                    <textarea name="description" rows="4">{{ product.description }}</textarea>
+                </label>
+                <label class="check-label"><input type="checkbox" name="active" value="1" {{ product.isActive ? 'checked' }}> Visible in shop</label>
+                <label class="check-label"><input type="checkbox" name="featured" value="1" {{ product.isFeatured ? 'checked' }}> Featured on homepage</label>
+
+                <button class="button button-dark">Save changes ↗</button>
+                <form method="post" action="{{ path('admin_product_delete', {id: product.id}) }}" onsubmit="return confirm('Permanently delete this product?')">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete-product' ~ product.id) }}">
+                    <button type="submit" class="button button-light" style="color:var(--error)">Delete product</button>
+                </form>
+            </form>
+        </div>
+    </div>
+</section>
+<script>
+document.querySelector('input[name="image_file"]')?.addEventListener('change', function(){
+    const img = document.getElementById('current-img');
+    if (img && this.files[0]) { img.src = URL.createObjectURL(this.files[0]); }
+});
+</script>
+{% endblock %}

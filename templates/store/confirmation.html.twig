@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+{% block title %}Order {{ order.orderNumber }} — ichriTN{% endblock %}
+{% block content %}
+<section class="confirmation">
+    <div class="confirmation-mark">✓</div>
+    <div class="eyebrow" style="justify-content:center">IT’S OFFICIALLY YOURS</div>
+    <h1>Thank you<span>.</span></h1>
+    <p>Your order <strong>{{ order.orderNumber }}</strong> is in good hands. We’ll be in touch when it’s on its way.</p>
+
+    <div class="order-detail-card">
+        <h3>Order summary</h3>
+        <div class="order-detail-row"><span>Status</span><strong>{{ order.status|capitalize }}</strong></div>
+        <div class="order-detail-row"><span>Payment</span><strong>Cash on delivery · {{ order.paymentStatus|capitalize }}</strong></div>
+        <div class="order-detail-row"><span>Shipping to</span><strong>{{ order.shippingAddress }}</strong></div>
+        {% if order.couponCode %}
+            <div class="order-detail-row"><span>Coupon ({{ order.couponCode }})</span><strong style="color:var(--success)">-{{ order.discountAmount|number_format(2, '.', ',') }} TND</strong></div>
+        {% endif %}
+        <div class="order-detail-row"><span>Shipping</span><strong>{{ order.shipping == 0 ? 'Complimentary' : order.shipping|number_format(2, '.', ',') ~ ' TND' }}</strong></div>
+        <div class="order-detail-row"><span>Total</span><strong>{{ order.total|number_format(2, '.', ',') }} TND</strong></div>
+
+        {% if lines is not empty %}
+            <h3 style="margin-top:1.5rem">Items ordered</h3>
+            {% for line in lines %}
+                <div class="order-detail-row">
+                    <span>{{ line.productName }} × {{ line.quantity }}</span>
+                    <strong>{{ (line.unitPrice * line.quantity)|number_format(2, '.', ',') }} TND</strong>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <div class="confirmation-actions">
+        <a class="button button-dark" href="{{ path('store_account') }}">Follow your order ↗</a>
+        <a class="button button-light" href="{{ path('store_catalog') }}">Continue shopping</a>
+    </div>
+</section>
+{% endblock %}
